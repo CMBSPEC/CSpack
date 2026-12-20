@@ -43,6 +43,12 @@ normalization used in the neutrino-kernel paper. The neutrino matrix wrapper
 adds the low-energy $x_0^2$ scaling and the optional process normalization
 through `sigma_norm`.
 
+For incoming neutrino energies below $10^{-5}$, the exact neutrino entry points
+automatically evaluate the recoil-free Taylor coefficient of the same analytic
+kernel. This is the relativistic Doppler/SZ limit and avoids cancellation of
+the leading $O(\omega_1^3)$ numerator in double precision. No alternate kernel
+or higher-precision build is required.
+
 # Building
 
 The repository builds through the top-level `Makefile`, which delegates to
