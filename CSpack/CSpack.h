@@ -8,9 +8,13 @@
 #ifndef cspack_h
 #define cspack_h
 
+#define CSPACK_VERSION "1.2"
+#define CSpackVersion "CSpack v" CSPACK_VERSION
+
 #include <string>
 #include <vector>
 #include <fstream>
+#include <iostream>
 
 using namespace std;
 
