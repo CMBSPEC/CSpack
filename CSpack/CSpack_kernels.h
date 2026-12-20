@@ -66,6 +66,9 @@ namespace CSpack_kernels_nu {
 
 //==================================================================================================
 // neutrino scattering KERNELS
+// For omega0 < 1e-5 the exact entry points automatically use the recoil-free
+// Taylor limit of the same analytic kernel. This keeps SZ-limit evaluations
+// stable in double precision without changing the public API.
 //==================================================================================================
 double kernel_exact_nue_e(double omega0, double p0, double omega);
 double kernel_exact_nue_p(double omega0, double p0, double omega);

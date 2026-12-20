@@ -14,6 +14,8 @@
 
 #include "CSpack.h"
 
+#include <algorithm>
+
 using namespace std;
 using namespace CSpack_functions;
 using namespace ODE_solver;
@@ -313,6 +315,24 @@ thermal_kernel_photon_ptr Get_thermal_kernel_pointer(string type, string calling
 //==================================================================================================
 namespace CSpack_kernels_nu {
 
+namespace {
+double kernel_doppler_limit(double omega1, double p2, double omega3,
+                            double alpha_LR, double /*beta_LR*/)
+{
+    if(omega1<=0.0 || omega3<=0.0 || p2<1.0e-6) return 0.0;
+    double g2=gamma_f(p2), boost=g2+p2, rho_max=boost*boost;
+    if(omega3<=omega1/rho_max || omega3>=omega1*rho_max) return 0.0;
+
+    // At fixed rho the lambda_12 limits have product rho and width 2*p2*w.
+    // The cubic coefficients share a factor w/6. The beta_LR term starts at fourth order.
+    double rho=omega3/omega1, t=fabs(omega1-omega3)/omega1/(2.0*p2);
+    double w=max(0.0,min(1.0,rho)-t/boost);
+    double I20=3.0*rho+4.0*p2*p2*w*w;
+    double I_a=(1.0+4.0*p2*p2)*w*w-3.0*t*t;
+    return w*(I20+alpha_LR*I_a)/(6.0*omega1*g2*p2);
+}
+}
+
 //==================================================================================================
 double I20_omega14(double pt, double lambda)
 {
@@ -414,6 +434,9 @@ vector<double> Get_Sigma_lu(double omega1, double p2, double omega3, string zone
 double kernel_exact(double omega1, double p2, double omega3,
                     double alpha_LR, double beta_LR)
 {
+    if(omega1<1.0e-5)
+        return kernel_doppler_limit(omega1,p2,omega3,alpha_LR,beta_LR);
+
     double g2=gamma_f(p2);
     double gt=g2+omega1, pt=pfunc(gt);
     double kappa=gt*(omega1+omega3)-2.0*omega1*omega3;
