@@ -8,7 +8,7 @@
 #ifndef cspack_h
 #define cspack_h
 
-#define CSPACK_VERSION "1.2"
+#define CSPACK_VERSION "1.2.1"
 #define CSpackVersion "CSpack v" CSPACK_VERSION
 
 #include <string>
