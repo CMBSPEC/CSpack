@@ -25,11 +25,12 @@ using namespace ODE_solver;
 // COMPUTATION OF THE KERNEL
 //
 //==================================================================================================
-double G_func(double omega, double omega0, double p0, double om0star, double omstar, double kappa)
+static double G_func(double omega, double omega0, double p0, double g0,
+                     double om0star, double omstar, double kappa)
 {
-    double common_fact = 3.0/(8.0*p0*gamma_f(p0)*pow(omega0,2));
-    double lp=lambda_p(p0,omega0);
-    double lm=lambda_m(p0,omega);
+    double common_fact = 3.0/(8.0*p0*g0*pow(omega0,2));
+    double lp=p0*p0+2.0*g0*omega0+omega0*omega0;
+    double lm=p0*p0-2.0*g0*omega+omega*omega;
 
     double arg1 = pow(kappa/omstar ,2)*lp;
     double arg2 = pow(kappa/om0star,2)*lm;
@@ -50,37 +51,42 @@ double kernel_exact(double omega0, double p0, double omega)
 {
     double kerval=0.0;
 
-    double omegab  = omegabar (omega0, p0, omega);
-    double omegab0 = omega0bar(omega0, p0, omega);
-    double p = pfunc_sc(omega0, p0, omega);
-    double kappa1 = kappa(omega0, omega, p0, p);
-    double kappa2 = kappa(omega, omega0, p, p0);
+    // The two barred frequencies and both kinematic limits use the same
+    // electron energies. Compute them once per momentum integration point.
+    const double p02=pow(p0, 2), g0=sqrt(1.0+p02), gp0=g0+p0;
+    const double dw=omega0-omega;
+    const double p=sqrt(p02+(dw+2.0*g0)*dw), gp=p+gamma_f(p);
 
-    double omega_min=omegamin(omega0,p0);
-    double omega_cr=omegacrit(omega0,p0);
-    double omega_max=omegamax(omega0,p0);
+    const double omegab  = sqrt(omega*omega0*gp/gp0);
+    const double omegab0 = sqrt(omega*omega0*gp0/gp);
+    const double kappa1  = kappa(omega0, omega, p0, p);
+    const double kappa2  = kappa(omega, omega0, p, p0);
+
+    const double omega_min=omega0/gp0/(gp0+2.0*omega0);
+    const double omega_cr =omega0*pow(gp0, 2)/(1.0+2.0*omega0*gp0);
+    const double omega_max=(omega0>0.5*(1.0-1.0/gp0) ? p0*p0/(1.0+g0)+omega0 : omega_cr);
 
     if (omega0 > p0)
     {
         if(omega_min <= omega && omega < omega_cr)
-            kerval = G_func(omega, omega0, p0, omegab0, omegab, kappa1);
+            kerval = G_func(omega, omega0, p0, g0, omegab0, omegab, kappa1);
 
         else if(omega_cr <= omega && omega <= omega0)
-            kerval = G_func(omega, omega0, p0, omega, omega0, p0);
+            kerval = G_func(omega, omega0, p0, g0, omega, omega0, p0);
 
         else if(omega0 < omega && omega <= omega_max)
-            kerval = G_func(omega, omega0, p0, omega0, omega, p);
+            kerval = G_func(omega, omega0, p0, g0, omega0, omega, p);
     }
     else
     {
         if(omega_min <= omega && omega  < omega0)
-            kerval = G_func(omega, omega0, p0, omegab0, omegab, kappa1);
+            kerval = G_func(omega, omega0, p0, g0, omegab0, omegab, kappa1);
 
         else if(omega0 <= omega && omega <=omega_cr)
-            kerval = G_func(omega, omega0, p0, omegab, omegab0, kappa2);
+            kerval = G_func(omega, omega0, p0, g0, omegab, omegab0, kappa2);
 
         else if(omega_cr < omega && omega <= omega_max)
-            kerval = G_func(omega, omega0, p0, omega0, omega, p);
+            kerval = G_func(omega, omega0, p0, g0, omega0, omega, p);
     }
 
     return kerval;
