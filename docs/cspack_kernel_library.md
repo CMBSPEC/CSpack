@@ -47,7 +47,9 @@ For incoming neutrino energies below $10^{-5}$, the exact neutrino entry points
 automatically evaluate the recoil-free Taylor coefficient of the same analytic
 kernel. This is the relativistic Doppler/SZ limit and avoids cancellation of
 the leading $O(\omega_1^3)$ numerator in double precision. No alternate kernel
-or higher-precision build is required.
+or higher-precision build is required. The thermal collision-term evaluator
+also uses a branch-stable `expm1` form of the detailed-balance factor, including
+when $\phi=T_i/T_e\ll1$.
 
 # Building
 
