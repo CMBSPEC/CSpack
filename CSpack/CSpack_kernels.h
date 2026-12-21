@@ -109,6 +109,9 @@ void output_thermal_kernel(string fname, int np,
 //==================================================================================================
 namespace CSpack_Collision_Terms {
 
+// For neutrinos, the returned collision term uses x0^2=(omega0/th_r)^2 and
+// therefore already has the overall th_r^2 weak-cross-section scaling factored
+// out. Divide by th_e to obtain C/(th_e th_r^2) in the SZ normalization.
 double Collision_Term(double omega0, double th_r, double th_e, double mu_e, kernel_ptr K, string sel="nu");
 
 // here the outer integral is over p

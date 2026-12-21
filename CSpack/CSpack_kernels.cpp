@@ -685,6 +685,17 @@ struct Integration_data_col
     string sel;
 };
 
+double detailed_balance_numerator(double x0, double x, double phi)
+{
+    double A=(x-x0)*(phi-1.0);
+
+    // exp(-x0) * [exp(A)-1], arranged to avoid both cancellation for
+    // |A| << 1 and the spurious overflow exp(A) when phi << 1.
+    if(A>0.0) return exp(-x0+A)*(-expm1(-A));
+
+    return exp(-x0)*expm1(A);
+}
+
 double integrand_collision_term(double lomega, void *q)
 {
     Integration_data_col &d=*(Integration_data_col *)q;
@@ -692,17 +703,17 @@ double integrand_collision_term(double lomega, void *q)
     double omega=exp(lomega);
     double x0=d.omega0/d.th_r, x=omega/d.th_r;
     double phi=d.th_r/d.th_e;
-    double F=exp((x-x0)*(phi-1.0))-1.0, P_th_stim=0.0;
+    double F=detailed_balance_numerator(x0,x,phi), P_th_stim=0.0;
     
     if(d.sel=="nu")
     {
-        F*=exp(-x0)/(1.0+exp(-x0))/(1.0+exp(-x));
+        F/=(1.0+exp(-x0))*(1.0+exp(-x));
         P_th_stim=CSpack_kernels_FD::thermal_kernel_FD(d.omega0, omega, d.th_e, d.mu_e, d.K, 1);
         P_th_stim*=x0*x0; // cross section scaling
     }
     else if(d.sel=="ph")
     {
-        F*=exp(-x0)/one_minus_exp_mx(x0)/one_minus_exp_mx(x);
+        F/=one_minus_exp_mx(x0)*one_minus_exp_mx(x);
         P_th_stim=CSpack_kernels_FD::thermal_kernel_FD(d.omega0, omega, d.th_e, d.mu_e, d.K, 1);
     }
     
